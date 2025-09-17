@@ -1,5 +1,5 @@
 import Image from "next/image";
-
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -33,8 +33,9 @@ export default function LoginPage() {
             <Button
               type="submit"
               className="w-full bg-primary text-primary-foreground py-6"
+              asChild
             >
-              Send OTP
+              <Link href="/otp">Send OTP</Link>
             </Button>
           </form>
           <p className="text-muted-foreground/80 mt-8">
