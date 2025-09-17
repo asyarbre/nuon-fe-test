@@ -6,7 +6,6 @@ import {
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
-  getPaginationRowModel,
   getSortedRowModel,
   type SortingState,
   useReactTable,
@@ -24,6 +23,15 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+import {
   Table,
   TableBody,
   TableCell,
@@ -31,15 +39,24 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useServerPagination } from "@/hooks/use-server-pagination";
+
+interface PaginationInfo {
+  skip: number;
+  limit: number;
+  total: number;
+}
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
+  pagination: PaginationInfo;
 }
 
 export function TransactionsDataTable<TData, TValue>({
   columns,
   data,
+  pagination: paginationInfo,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
@@ -49,26 +66,33 @@ export function TransactionsDataTable<TData, TValue>({
     React.useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = React.useState({});
 
+  // Use server-side pagination
+  const pagination = useServerPagination({
+    skip: paginationInfo.skip,
+    limit: paginationInfo.limit,
+    total: paginationInfo.total,
+  });
+
   const table = useReactTable({
     data,
     columns,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     onColumnVisibilityChange: setColumnVisibility,
     onRowSelectionChange: setRowSelection,
+    manualPagination: true, // Enable server-side pagination
+    pageCount: pagination.totalPages,
     state: {
       sorting,
       columnFilters,
       columnVisibility,
       rowSelection,
-    },
-    initialState: {
       pagination: {
-        pageSize: 10,
+        pageIndex: pagination.currentPage - 1,
+        pageSize: pagination.pageSize,
       },
     },
   });
@@ -216,18 +240,24 @@ export function TransactionsDataTable<TData, TValue>({
       </div>
 
       <div className="flex items-center justify-between space-x-2 py-4">
-        <div className="text-muted-foreground text-sm">
-          {table.getFilteredSelectedRowModel().rows.length} of{" "}
-          {table.getFilteredRowModel().rows.length} row(s) selected.
+        <div className="flex items-center space-x-6 text-sm text-muted-foreground">
+          <div>
+            {table.getFilteredSelectedRowModel().rows.length} of{" "}
+            {data.length} row(s) selected
+          </div>
+          <div>
+            Showing {paginationInfo.skip + 1} to{" "}
+            {Math.min(paginationInfo.skip + paginationInfo.limit, paginationInfo.total)} of{" "}
+            {paginationInfo.total} entries
+          </div>
         </div>
 
-        <div className="flex items-center space-x-6">
+        <div className="flex items-center space-x-4">
           <div className="flex items-center space-x-2">
-            <p className="text-sm font-medium">Rows per page</p>
             <select
-              value={table.getState().pagination.pageSize}
+              value={pagination.pageSize}
               onChange={(e) => {
-                table.setPageSize(Number(e.target.value));
+                pagination.setPageSize(Number(e.target.value));
               }}
               className="h-8 w-16 rounded border border-input bg-background px-2 text-sm"
             >
@@ -239,45 +269,120 @@ export function TransactionsDataTable<TData, TValue>({
             </select>
           </div>
 
-          <div className="flex w-20 items-center justify-center text-sm font-medium">
-            Page {table.getState().pagination.pageIndex + 1} of{" "}
-            {table.getPageCount()}
-          </div>
+          <Pagination>
+            <PaginationContent>
+              <PaginationItem>
+                <PaginationPrevious
+                  href="#"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    pagination.previousPage();
+                  }}
+                  className={
+                    !pagination.canPreviousPage
+                      ? "pointer-events-none opacity-50"
+                      : ""
+                  }
+                />
+              </PaginationItem>
 
-          <div className="flex items-center space-x-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => table.setPageIndex(0)}
-              disabled={!table.getCanPreviousPage()}
-            >
-              {"<<"}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => table.previousPage()}
-              disabled={!table.getCanPreviousPage()}
-            >
-              {"<"}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => table.nextPage()}
-              disabled={!table.getCanNextPage()}
-            >
-              {">"}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-              disabled={!table.getCanNextPage()}
-            >
-              {">>"}
-            </Button>
-          </div>
+              {/* First page */}
+              {pagination.currentPage > 2 && (
+                <>
+                  <PaginationItem>
+                    <PaginationLink
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        pagination.setPage(1);
+                      }}
+                    >
+                      1
+                    </PaginationLink>
+                  </PaginationItem>
+                  {pagination.currentPage > 3 && (
+                    <PaginationItem>
+                      <PaginationEllipsis />
+                    </PaginationItem>
+                  )}
+                </>
+              )}
+
+              {/* Previous page */}
+              {pagination.currentPage > 1 && (
+                <PaginationItem>
+                  <PaginationLink
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      pagination.setPage(pagination.currentPage - 1);
+                    }}
+                  >
+                    {pagination.currentPage - 1}
+                  </PaginationLink>
+                </PaginationItem>
+              )}
+
+              {/* Current page */}
+              <PaginationItem>
+                <PaginationLink href="#" isActive>
+                  {pagination.currentPage}
+                </PaginationLink>
+              </PaginationItem>
+
+              {/* Next page */}
+              {pagination.currentPage < pagination.totalPages && (
+                <PaginationItem>
+                  <PaginationLink
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      pagination.setPage(pagination.currentPage + 1);
+                    }}
+                  >
+                    {pagination.currentPage + 1}
+                  </PaginationLink>
+                </PaginationItem>
+              )}
+
+              {/* Last page */}
+              {pagination.currentPage < pagination.totalPages - 1 && (
+                <>
+                  {pagination.currentPage < pagination.totalPages - 2 && (
+                    <PaginationItem>
+                      <PaginationEllipsis />
+                    </PaginationItem>
+                  )}
+                  <PaginationItem>
+                    <PaginationLink
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        pagination.setPage(pagination.totalPages);
+                      }}
+                    >
+                      {pagination.totalPages}
+                    </PaginationLink>
+                  </PaginationItem>
+                </>
+              )}
+
+              <PaginationItem>
+                <PaginationNext
+                  href="#"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    pagination.nextPage();
+                  }}
+                  className={
+                    !pagination.canNextPage
+                      ? "pointer-events-none opacity-50"
+                      : ""
+                  }
+                />
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
         </div>
       </div>
     </div>
