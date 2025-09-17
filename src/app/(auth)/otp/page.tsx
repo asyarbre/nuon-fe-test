@@ -1,12 +1,12 @@
 import Image from "next/image";
 
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-} from "@/components/ui/card";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
 import { Label } from "@/components/ui/label";
 
 export const metadata = {
@@ -24,7 +24,9 @@ export default function OtpPage() {
         <CardContent>
           <form className="grid gap-4" action="#" method="post">
             <div className="grid gap-2">
-              <Label htmlFor="otp" className="text-muted-foreground/80">Input OTP</Label>
+              <Label htmlFor="otp" className="text-muted-foreground/80">
+                Input OTP
+              </Label>
               <InputOTP
                 id="otp"
                 maxLength={4}
