@@ -1,9 +1,8 @@
 import Image from "next/image";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 export const metadata = {
   title: "Login",
@@ -15,13 +14,7 @@ export default function LoginPage() {
     <div className="min-h-[100svh] flex items-center justify-center p-6">
       <Card className="w-full max-w-sm">
         <CardHeader className="flex items-center gap-2 text-center">
-          <Image
-            src="/nuon.png"
-            alt="Nuon"
-            width={150}
-            height={150}
-            priority
-          />
+          <Image src="/nuon.png" alt="Nuon" width={150} height={150} priority />
         </CardHeader>
         <CardContent>
           <form className="grid gap-4" action="#" method="post">
@@ -37,9 +30,16 @@ export default function LoginPage() {
                 className="py-6"
               />
             </div>
-            <Button type="submit" className="w-full bg-primary text-primary-foreground py-6">Send OTP</Button>
+            <Button
+              type="submit"
+              className="w-full bg-primary text-primary-foreground py-6"
+            >
+              Send OTP
+            </Button>
           </form>
-          <p className="text-muted-foreground/80 mt-8">OTP Valid for 5 Minutes</p>
+          <p className="text-muted-foreground/80 mt-8">
+            OTP Valid for 5 Minutes
+          </p>
         </CardContent>
       </Card>
     </div>
