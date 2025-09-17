@@ -86,9 +86,29 @@ export const columns: ColumnDef<Transaction>[] = [
     },
     cell: ({ row }) => {
       const date = row.getValue("trx_date") as string;
-      return <div>{date}</div>;
+      const dateObj = new Date(date);
+      const formattedDate = dateObj
+        .toLocaleDateString("en-US", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        })
+        .replace(/(\d{2}) (\w{3}) (\d{4})/, "$1 $2, $3");
+      const formattedTime = dateObj
+        .toLocaleTimeString("en-US", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true,
+        })
+        .replace(/^(\d{2}):(\d{2}) (AM|PM)$/, "At $1:$2 $3");
+      return (
+        <div>
+          <p>{formattedDate}</p>
+          <p className="text-xs text-muted-foreground">{formattedTime}</p>
+        </div>
+      );
     },
-  },
+    },  
   {
     accessorKey: "trx_id",
     header: ({ column }) => {
