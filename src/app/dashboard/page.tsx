@@ -1,4 +1,5 @@
-import { Download, Plus } from "lucide-react";
+import { Download } from "lucide-react";
+import { AddTransactionSheet } from "@/components/add-transaction-sheet";
 import { TransactionsDataTable } from "@/components/transactions-data-table";
 import { columns } from "@/components/transactions-table-columns";
 import { Button } from "@/components/ui/button";
@@ -36,7 +37,8 @@ export default async function DashboardPage({
         </div>
 
         <div className="flex items-center gap-2">
-          <Button size="sm" variant='outline'>
+          <AddTransactionSheet />
+          <Button size="sm" variant="outline">
             <Download className="h-4 w-4 mr-2" /> Exports
           </Button>
         </div>
